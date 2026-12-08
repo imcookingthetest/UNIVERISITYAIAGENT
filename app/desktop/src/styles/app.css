@@ -1,0 +1,11 @@
+/* University Agent styles: layered. 1 tokens, 2 base, 3 shell + navigation, 4 components, 5 pages, 6 lesson workspace, 7 rich notes, 8 motion. */
+@import "./tokens.css";
+@import "./base.css";
+@import "./shell.css";
+@import "./components.css";
+@import "./pages.css";
+@import "./config.css";
+@import "./log.css";
+@import "./lesson.css";
+@import "./notes.css";
+@import "./motion.css";

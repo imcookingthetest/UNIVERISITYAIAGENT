@@ -1,0 +1,100 @@
+/* University Agent · layer 1: design tokens.
+   Dark interpretation of the Revolut editorial language: achromatic surfaces separated by hairlines (no shadows on cards),
+   pill-shaped actions, display type at weight 500 with tight tracking, ONE restrained cobalt accent, semantic colours only for real state.
+   Aeonik Pro is not licensed/installed here, so Inter Variable carries display and UI (the reference's documented substitute). */
+:root {
+  color-scheme: dark;
+
+  /* Surfaces (stepped neutrals) */
+  --bg: #08090b;
+  --bg-raised: #0c0e11;
+  --surface: #111317;
+  --surface-2: #171a20;
+  --surface-3: #1d222a;
+  --glass: rgba(255, 255, 255, 0.035);
+  --glass-strong: rgba(255, 255, 255, 0.065);
+  --glass-panel: rgba(17, 19, 23, 0.72);          /* floating elements only: top bar, modal, toasts, activity pill */
+  --line: #1f232a;
+  --line-strong: #2b3039;
+  --line-hover: #3a414c;
+  --edge: #636c79;                /* strokes of meaningful graphics (pipeline edges, progress tracks): about 3.4:1 on surfaces, unlike the decorative --line tokens */
+
+  /* Text */
+  --text: #f5f6f7;
+  --text-2: #a4a9b2;
+  --text-3: #8b929e;   /* was #7c838f: about 4.2:1 on tinted/hovered surfaces; this gives about 5:1 on every surface it sits on */
+  --on-accent: #ffffff;
+
+  /* Accent (cobalt, restrained) and state */
+  --accent: #3f6df0;
+  --accent-hover: #5580f5;
+  --accent-soft: rgba(63, 109, 240, 0.14);
+  --accent-line: rgba(95, 135, 250, 0.45);
+  --focus: #7f9dff;
+  --rec: #ef5b57;
+  --ok: #43c58a;
+  --warn: #e3ac4a;
+  --err: #ef5b57;
+  --info: #7f9dff;
+
+  /* Typography */
+  --font: "Inter Variable", "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono Variable", "Cascadia Mono", Consolas, monospace;
+  --fs-xs: 11.5px;        /* labels, microcopy */
+  --fs-sm: 13px;          /* secondary text */
+  --fs-md: 14px;          /* body */
+  --fs-lg: 16px;
+  --fs-h3: 18px;          /* card title */
+  --fs-h2: 24px;          /* section title */
+  --fs-xl: 20px;
+  --fs-2xl: 32px;         /* page title */
+  --fs-display: 40px;     /* home greeting */
+  --fs-timer: 36px;
+  --track-display: -0.025em;
+  --track-title: -0.018em;
+  --track-body: -0.006em;
+  --track-label: 0.04em;
+
+  /* Spacing: 8px system */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+  --s-16: 64px;
+
+  /* Geometry */
+  --r-xs: 8px;
+  --r-sm: 12px;           /* small controls */
+  --r-md: 16px;
+  --r-lg: 20px;           /* lists */
+  --r-xl: 24px;           /* cards */
+  --r-pill: 999px;        /* every button, tag, input */
+
+  /* Elevation: only floating layers */
+  --shadow-pop: 0 24px 64px rgba(0, 0, 0, 0.55);
+  --blur: saturate(150%) blur(20px);
+
+  /* Layout */
+  --sidebar-w: 248px;
+  --sidebar-w-collapsed: 76px;
+  --topbar-h: 48px;
+  --content-max: 1200px;
+  --gutter: var(--s-8);
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --t-fast: 120ms;
+  --t-med: 200ms;
+  --t-slow: 320ms;
+}
+
+/* UI density (Settings → Appearance) */
+html[data-density="compact"] {
+  --s-4: 12px; --s-5: 16px; --s-6: 18px; --s-8: 24px; --gutter: var(--s-6);
+}

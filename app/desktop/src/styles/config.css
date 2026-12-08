@@ -1,0 +1,51 @@
+/* Settings: agents and models editor, provider usage dashboard. Layout and colour only; motion stays in motion.css. */
+
+/* ---- profile picker ---- */
+.profile-pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: var(--s-3); }
+.profile-opt { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; text-align: left; padding: var(--s-3) var(--s-4); border-radius: var(--r-md); border: 1px solid var(--line); background: var(--glass); color: var(--text); cursor: pointer; min-width: 0; transition: border-color var(--t-fast), background var(--t-fast); }
+.profile-opt:hover:not(:disabled) { border-color: var(--line-hover); background: var(--glass-strong); }
+.profile-opt[aria-pressed="true"] { border-color: var(--accent-line); background: var(--accent-soft); }
+.profile-opt[aria-pressed="true"] .faint, .profile-opt:hover:not(:disabled) .faint { color: var(--text-2); }   /* faint grey on the tinted / hovered card measured 4.26:1 and about 4.2:1; --text-2 passes AA */
+.profile-opt:disabled { cursor: not-allowed; border-style: dashed; background: transparent; color: var(--text-2); }   /* no opacity: dimming the whole card dropped its text under AA; a dashed border and the explanation line say it is unavailable */
+.profile-opt:disabled .faint { color: var(--text-2); }
+.profile-opt:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* ---- orchestrator settings of a profile: one field per setting with its explanation under it ---- */
+.orch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--s-4) var(--s-5); }
+.orch-knob { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.orch-knob .input[aria-invalid="true"] { border-color: var(--err); }
+
+/* ---- editor toolbar stays in view while a long list of agents scrolls; collapsed warnings ---- */
+.cfg-actions { position: sticky; top: 0; z-index: 3; margin: 0 0 var(--s-3); padding: var(--s-2) 0 var(--s-3); background: var(--surface); border-bottom: 1px solid var(--line); }
+details.callout { display: block; }
+details.callout > summary { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+details.callout[open] > summary { margin-bottom: 8px; }
+.chain-tools .btn[aria-disabled="true"] { opacity: .35; cursor: default; }
+
+/* ---- one agent in the editor ---- */
+.agent-cfg { display: flex; flex-direction: column; gap: var(--s-3); padding: var(--s-4) 0; border-bottom: 1px solid var(--line); }
+.agent-cfg:last-of-type { border-bottom: 0; }
+.agent-cfg[data-off] .name { color: var(--text-2); }
+.agent-cfg-head { display: flex; align-items: flex-start; gap: var(--s-4); }
+.agent-cfg-head .grow { flex: 1; min-width: 0; }
+.agent-cfg .name { font-weight: 500; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.chain { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-2); }
+.chain-item { display: flex; align-items: flex-start; gap: var(--s-3); padding: var(--s-3); border-radius: var(--r-md); border: 1px solid var(--line); background: var(--glass); min-width: 0; }
+.chain-item .grow { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.chain-rank { flex: none; width: 66px; padding-top: 2px; font-size: var(--fs-xs); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--text-3); font-weight: 500; }
+.chain-tools { display: flex; flex: none; gap: 2px; }
+.chain-tools .btn.icon { width: 32px; height: 32px; }
+
+/* ---- usage dashboard ---- */
+.ustats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--s-3); }
+.ustat { padding: var(--s-3) var(--s-4); border-radius: var(--r-md); border: 1px solid var(--line); background: var(--glass); min-width: 0; }
+.ustat.wide { grid-column: span 2; }
+.ustat-v { font-size: var(--fs-lg, 18px); font-weight: 600; margin: 2px 0; overflow-wrap: anywhere; }
+.qmodel { padding: var(--s-3) var(--s-4); border-radius: var(--r-md); border: 1px solid var(--line); background: var(--glass); min-width: 0; }
+.qmodel .grow { flex: 1; min-width: 0; }
+.qmeters { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--s-3); margin-top: var(--s-3); }
+.qmeters .progress { margin: 4px 0; }
+.table.compact td { padding: 8px var(--s-3); }
+.calls-scroll { max-height: 360px; overflow: auto; border-radius: var(--r-md); }
+.calls-scroll thead th { position: sticky; top: 0; background: var(--surface-2); z-index: 1; }
+@media (max-width: 760px) { .ustat.wide { grid-column: auto; } .chain-rank { width: 54px; } }

@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+runtime/
+results/
+testdata/audio/
+testdata/images/
+testdata/manifest.json
+*.log
+*.sqlite
+*.db
+
+app/desktop/node_modules/
+app/desktop/dist/
+.pytest_cache/

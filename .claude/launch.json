@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "ui-dev",
+      "runtimeExecutable": "C:\\Users\\lorenzo\\Desktop\\uni lorenzo\\UNIVERSITYAI\\runtime\\node\\node.exe",
+      "runtimeArgs": ["node_modules/vite/bin/vite.js", "--port", "5173", "--strictPort"],
+      "cwd": "app/desktop",
+      "port": 5173
+    }
+  ]
+}

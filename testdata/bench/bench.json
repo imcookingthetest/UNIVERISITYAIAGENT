@@ -1,0 +1,113 @@
+{
+ "origin": "synthetic",
+ "note": "Contenuti inventati. Voce sintetica di Windows (System.Speech), nessuna voce reale.",
+ "lecture": {
+  "course": "Experimental Physics",
+  "language": "en",
+  "text": "Good afternoon. Today we look at a block sliding down an inclined plane with friction. Take a block of mass m on a plane inclined at an angle theta. Three forces act on the block: the weight m g pointing straight down, the normal force N perpendicular to the surface, and the kinetic friction force pointing up the slope, against the motion. We choose the x axis along the slope and the y axis perpendicular to it. Along y there is no acceleration, so the normal force equals m g cosine theta. The friction force is mu times N, that is mu m g cosine theta, where mu is the coefficient of kinetic friction. Along x, Newton's second law gives m a equals m g sine theta minus mu m g cosine theta. The mass cancels, so the acceleration is a equals g times, open bracket, sine theta minus mu cosine theta, close bracket. Notice that the acceleration does not depend on the mass of the block. Let us put in numbers. With theta equal to thirty degrees, mu equal to zero point three, and g equal to nine point eight one metres per second squared, sine theta is zero point five and cosine theta is about zero point eight six six. So the acceleration is about two point three six metres per second squared. The block slides only if the tangent of theta is larger than the coefficient of static friction. If the tangent of theta is smaller, static friction holds the block at rest. Next time we will add a pulley and a second mass.",
+  "terms": [
+   "inclined plane",
+   "friction",
+   "normal force",
+   "kinetic friction",
+   "Newton's second law",
+   "acceleration",
+   "coefficient of static friction",
+   "tangent",
+   "pulley"
+  ],
+  "key_facts": [
+   [
+    "N = mg\\cos\\theta",
+    "N = m g \\cos\\theta",
+    "mg\\cos\\theta",
+    "mg cos",
+    "m g \\cos"
+   ],
+   [
+    "\\mu mg\\cos\\theta",
+    "\\mu m g \\cos\\theta",
+    "\\mu N",
+    "mu N",
+    "μN",
+    "μ N"
+   ],
+   [
+    "\\sin\\theta - \\mu\\cos\\theta",
+    "\\sin\\theta-\\mu\\cos\\theta",
+    "sin θ − μ cos θ",
+    "sinθ - μcosθ",
+    "\\sin(\\theta) - \\mu \\cos(\\theta)"
+   ],
+   [
+    "2.36",
+    "2.4"
+   ],
+   [
+    "does not depend on the mass",
+    "independent of the mass",
+    "independent of mass",
+    "mass cancels",
+    "mass m cancels",
+    "does not depend on m"
+   ],
+   [
+    "\\tan\\theta",
+    "tan θ",
+    "tangent"
+   ],
+   [
+    "0.866",
+    "0.87"
+   ]
+  ]
+ },
+ "slide": {
+  "file": "incline_slide.png",
+  "expected": [
+   [
+    "inclined plane"
+   ],
+   [
+    "mg",
+    "m g"
+   ],
+   [
+    "N"
+   ],
+   [
+    "\\theta",
+    "θ"
+   ],
+   [
+    "\\sin\\theta - \\mu\\cos\\theta",
+    "\\sin\\theta-\\mu\\cos\\theta",
+    "sin θ − μ cos θ",
+    "\\sin(\\theta) - \\mu\\cos(\\theta)"
+   ],
+   [
+    "30^\\circ",
+    "30°",
+    "30 degrees",
+    "30^{\\circ}"
+   ],
+   [
+    "0.30",
+    "0.3"
+   ],
+   [
+    "2.36"
+   ],
+   [
+    "friction"
+   ],
+   [
+    "\\tan\\theta > \\mu_s",
+    "\\tan\\theta>\\mu_s",
+    "tan θ > μs",
+    "\\tan \\theta > \\mu_s",
+    "\\tan\\theta > \\mu_{s}"
+   ]
+  ]
+ }
+}

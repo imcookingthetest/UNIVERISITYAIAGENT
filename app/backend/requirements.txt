@@ -1,0 +1,13 @@
+fastapi
+uvicorn[standard]
+pydantic
+httpx
+requests
+numpy
+soundfile
+sounddevice
+pillow
+pypdfium2
+python-pptx
+keyring
+pytest

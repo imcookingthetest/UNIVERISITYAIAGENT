@@ -1,0 +1,44 @@
+{
+  "router_base_url": "http://127.0.0.1:3001",
+  "wit_base_url": "https://api.wit.ai",
+  "providers": {
+    "cloudflare": {
+      "via": "router",
+      "enabled_on_this_pc": true,
+      "real_data_allowed": false,
+      "verified_on": "2026-12-01",
+      "models": {
+        "@cf/openai/whisper-large-v3-turbo": {"stages": ["stt"], "neurons_per_audio_min": 46.63},
+        "@cf/google/gemma-4-26b-a4b-it": {"stages": ["writing", "vision"], "neurons_per_m_in": 9091, "neurons_per_m_out": 27273, "router_overrides": {"supportsVision": true}},
+        "@cf/openai/gpt-oss-120b": {"stages": ["writing"], "neurons_per_m_in": 31818, "neurons_per_m_out": 68182},
+        "@cf/openai/gpt-oss-20b": {"stages": ["writing"], "neurons_per_m_in": 18182, "neurons_per_m_out": 27273}
+      },
+      "daily_test_budget": {"neurons": 8000}
+    },
+    "groq": {
+      "via": "router",
+      "enabled_on_this_pc": false,
+      "excluded_by_decision": "2026-12-02",
+      "disabled_reason": "Rimosso dalla configurazione attiva su decisione dell'utente: api.groq.com bloccato dal filtro aziendale (verificato il 2026-12-01). Non aggirare. Nessuna chiamata a Groq da questo PC.",
+      "real_data_allowed": false,
+      "verified_on": "2026-12-01",
+      "models": {
+        "whisper-large-v3": {"stages": ["stt"]},
+        "whisper-large-v3-turbo": {"stages": ["stt"]},
+        "openai/gpt-oss-120b": {"stages": ["writing"]},
+        "openai/gpt-oss-20b": {"stages": ["writing", "quality"]}
+      },
+      "daily_test_budget": {"audio_seconds": 14400, "tokens_per_model": 100000}
+    },
+    "wit": {
+      "via": "direct",
+      "enabled_on_this_pc": true,
+      "real_data_allowed": false,
+      "verified_on": "2026-12-01",
+      "models": {"dictation": {"stages": ["stt"]}},
+      "daily_test_budget": {"requests": 200},
+      "max_requests_per_minute": 10,
+      "max_seconds_per_request": 240
+    }
+  }
+}

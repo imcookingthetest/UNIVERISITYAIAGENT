@@ -1,0 +1,204 @@
+{
+  "_comment": "Registro dei modelli e allowlist dell'applicazione. Deny by default: un provider/modello non elencato non viene mai chiamato; il router usa solo modelli con test reale 'passed' per quello stadio, livello gratuito verificato e la modalità richiesta. Nessuna chiave qui (Credential Manager). Groq rimosso, OVH disabilitato. Criteri 'passed' (benchmark v2 del 2026-12-02, reports/BENCHMARK_PROVIDER.md): notes >= 9/10 fatti, JSON valido, nessun numero inventato; vision 10/10 elementi; quality recall e precision >= 0.8; stt WER normalizzato <= 5% con tempi.",
+  "providers": {
+    "cloudflare": {
+      "enabled": true, "kind": "real", "credential": "cloudflare", "real_data_allowed": false,
+      "status": "TESTATO DAVVERO il 2026-12-02 (benchmark v1 e v2, catena completa). Disponibilità nel benchmark v2: 17/17 richieste riuscite.",
+      "terms": "Cloudflare dichiara di non usare il Customer Content di Workers AI per addestrare modelli (docs data-usage, letto 2026-12-02); contratto non letto.",
+      "quota": {"neurons": 10000},
+      "_quota_note": "Allocazione gratuita giornaliera (Workers AI, piano Free; azzeramento 00:00 UTC). Usata anche come tetto massimo se il piano non è confermato dall'utente: oltre questo valore si pagherebbe. Contabilità in universityagent/neurons.py.",
+      "quota_policy": {"warn": 0.75, "discretionary_stop": 0.80, "hard_stop": 0.85,
+                       "discretionary_agents": ["quality", "correction", "vision"],
+                       "estimate_margin": 1.10, "unknown_estimate_neurons": 300, "reservation_ttl_s": 600},
+      "models": {
+        "@cf/openai/whisper-large-v3-turbo": {"display": "Whisper large-v3 turbo", "stages": ["stt"], "modalities": ["audio"], "adapter": "cloudflare_stt",
+          "free_tier": "yes", "tests": {"stt": "passed"}, "limits": {}, "streaming": false,
+          "constraints": "audio base64 per richiesta; segmenti e parole con tempi", "cost": {"neurons_per_audio_min": 46.63},
+          "scores": {"stt": {"wer_norm_chunks": "~0 (solo differenze di forma)", "subjective": 9}},
+          "notes": "On the whole 100 s file it once added a repeated sentence at the end; with 45 s chunks it did not."},
+        "@cf/openai/gpt-oss-120b": {"display": "GPT-OSS 120B", "stages": ["notes", "quality"], "modalities": ["text"], "adapter": "cloudflare_chat",
+          "free_tier": "yes", "tests": {"notes": "passed", "quality": "passed"}, "context": 128000,
+          "cost": {"neurons_per_m_in": 31818, "neurons_per_m_out": 68182},
+          "scores": {"notes": {"facts": "10/10", "long_facts": "37/39", "subjective": 9}, "quality": {"recall": 0.8, "precision": 1.0}}},
+        "@cf/google/gemma-4-26b-a4b-it": {"display": "Gemma 4 26B (Cloudflare)", "stages": ["notes", "vision"], "modalities": ["text", "image"], "vision": true,
+          "adapter": "cloudflare_chat", "free_tier": "yes", "tests": {"notes": "passed", "vision": "passed", "quality": "failed"}, "context": 256000,
+          "cost": {"neurons_per_m_in": 9091, "neurons_per_m_out": 27273},
+          "scores": {"notes": {"facts": "10/10", "long_facts": "37/39", "seconds": 216}, "vision": {"found": "20/20", "latex": 13}},
+          "notes": "Slow at writing (long reasoning). Review failed: the reasoning uses up the whole token budget."},
+        "@cf/mistralai/mistral-small-3.1-24b-instruct": {"display": "Mistral Small 3.1 24B", "stages": ["vision", "quality"], "modalities": ["text", "image"], "vision": true,
+          "adapter": "cloudflare_chat", "free_tier": "yes", "tests": {"notes": "failed", "vision": "passed", "quality": "passed"}, "context": 128000,
+          "cost": {"neurons_per_m_in": 31876, "neurons_per_m_out": 50488},
+          "scores": {"notes": {"facts": "7/10", "long_facts": "31/39"}, "vision": {"found": "20/20", "seconds": 6}, "quality": {"recall": 0.8, "precision": 1.0}},
+          "notes": "Excluded from writing: it ignores the slides and loses details in long lectures."},
+        "@cf/meta/llama-4-scout-17b-16e-instruct": {"display": "Llama 4 Scout 17B", "stages": ["vision"], "modalities": ["text", "image"], "vision": true,
+          "adapter": "cloudflare_chat", "free_tier": "yes", "tests": {"vision": "passed", "notes": "failed", "quality": "failed"}, "context": 131000,
+          "cost": {"neurons_per_m_in": 24545, "neurons_per_m_out": 77273}, "scores": {"vision": {"found": "20/20"}}}
+      }
+    },
+    "ovh": {
+      "enabled": false, "kind": "real", "credential": null, "real_data_allowed": false,
+      "status": "DISABILITATO il 2026-12-02: HTTP 429 con limite di 1 richiesta/anno su questo IP. Vedi docs/OVH_termini.md",
+      "rate": {"min_interval_s": 31},
+      "quota": {},
+      "models": {
+        "whisper-large-v3": {"display": "OVH Whisper large-v3", "stages": ["stt"], "modalities": ["audio"], "adapter": "openai_stt",
+          "base_url": "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1", "synthetic_only": true, "free_tier": "unknown", "tests": {"stt": "failed"}}
+      }
+    },
+    "gemini": {
+      "enabled": true, "kind": "real", "credential": "gemini", "real_data_allowed": false,
+      "billing_gate": "BLOCCATO finché l'utente non dichiara in Settings di aver verificato un progetto Google SENZA fatturazione (universityagent/providers/gate.py). Una chiave valida non basta. Registro modelli e benchmark restano.",
+      "status": "TESTATO DAVVERO il 2026-12-02 (benchmark v2). Progetto 'Default Gemini Project' nel livello gratuito di AI Studio, ma collegato a un account di fatturazione in errore: per questo Gemini è DISATTIVATO a monte (billing_gate). Nel livello gratuito Google può usare input e output per migliorare i prodotti. Limiti per modello letti in AI Studio e usati all'80%. Molti modelli hanno risposto 503 'high demand' (vedi scores.availability).",
+      "terms": "Gemini API Additional Terms (23 marzo 2026): nel livello gratuito 'human reviewers may read, annotate, and process your API input and output'; per utenti nel SEE solo Paid Services quando si distribuisce un API Client. Solo dati sintetici in V1.",
+      "quota": {},
+      "models": {
+        "gemini-3.5-transcribe": {"display": "Gemini 3.5 Transcribe", "stages": ["stt"], "modalities": ["audio"], "adapter": "gemini_stt",
+          "free_tier": "yes", "tests": {"stt": "passed"}, "limits": {"rpm": 3, "tpm": 10000, "rpd": 25}, "context": 98304, "streaming": false,
+          "constraints": "fino a 30 min con tempi per parola; oltre tronca senza errore",
+          "scores": {"stt": {"wer_norm": 0.0, "coverage": 0.992, "seconds": 4.9}, "availability": "1/1"},
+          "notes": "The most accurate, but only 25 requests per day: kept as the transcription backup."},
+        "gemini-3.5-flash-lite": {"display": "Gemini 3.5 Flash Lite", "stages": ["vision", "quality"], "modalities": ["text", "image"], "vision": true,
+          "adapter": "gemini_chat", "free_tier": "yes", "tests": {"vision": "passed", "quality": "passed", "notes": "failed"},
+          "limits": {"rpm": 15, "tpm": 250000, "rpd": 500}, "context": 1048576,
+          "scores": {"vision": {"found": "20/20", "seconds": 2}, "quality": {"recall": 1.0, "precision": 1.0, "seconds": 1.2},
+                     "notes": {"facts": "7/10", "long_facts": "27/39"}, "availability": "5/6"}},
+        "gemini-3.1-flash-lite": {"display": "Gemini 3.1 Flash Lite", "stages": ["vision"], "modalities": ["text", "image"], "vision": true,
+          "adapter": "gemini_chat", "free_tier": "yes", "tests": {"vision": "passed", "notes": "failed"},
+          "limits": {"rpm": 15, "tpm": 250000, "rpd": 500}, "context": 1048576,
+          "scores": {"vision": {"found": "20/20"}, "notes": {"facts": "8/10", "long_facts": "34/39"}, "availability": "4/5"},
+          "notes": "When writing it systematically leaves out the numerical examples."},
+        "gemini-3.6-flash": {"display": "Gemini 3.6 Flash", "stages": ["notes", "vision", "quality"], "modalities": ["text", "image"], "vision": true,
+          "adapter": "gemini_chat", "free_tier": "yes", "tests": {"notes": "passed", "vision": "passed", "quality": "passed"},
+          "limits": {"rpm": 5, "tpm": 250000, "rpd": 20}, "context": 1048576,
+          "scores": {"notes": {"facts": "10/10", "seconds": 66}, "vision": {"found": "20/20", "seconds": 60}, "quality": {"recall": 1.0, "precision": 1.0, "seconds": 85},
+                     "availability": "4/6"}, "notes": "Very good but slow (60-85 s) and only 20 requests per day."},
+        "gemini-3.8-flash": {"display": "Gemini 3.8 Flash", "stages": ["quality"], "modalities": ["text", "image"], "vision": true,
+          "adapter": "gemini_chat", "free_tier": "yes", "tests": {"quality": "passed", "notes": "untested", "vision": "untested"},
+          "limits": {"rpm": 5, "tpm": 250000, "rpd": 20}, "context": 1048576,
+          "scores": {"quality": {"recall": 1.0, "precision": 1.0}, "availability": "1/10 (503 high demand)"}},
+        "gemini-4-hydrogen": {"display": "Gemini 4 Hydrogen", "stages": ["notes"], "modalities": ["text", "image"], "vision": true,
+          "adapter": "gemini_chat", "free_tier": "yes", "tests": {"notes": "passed", "vision": "untested", "quality": "untested"},
+          "limits": {"rpm": 5, "tpm": 250000, "rpd": 20}, "context": 1048576,
+          "scores": {"notes": {"facts": "10/10", "long_facts": "39/39", "seconds": 14}, "availability": "2/10 (503 high demand)"},
+          "notes": "The best writer in the benchmark, but often unavailable and only 20 requests per day."},
+        "gemini-3-flash-preview": {"display": "Gemini 3 Flash (preview)", "stages": [], "modalities": ["text", "image"], "vision": true,
+          "adapter": "gemini_chat", "free_tier": "yes", "tests": {"notes": "untested", "vision": "untested", "quality": "untested"},
+          "limits": {"rpm": 5, "tpm": 250000, "rpd": 20}, "context": 1048576,
+          "scores": {"availability": "0/8 (503 high demand)"},
+          "notes": "Not evaluated: every benchmark request returned 503. The API exposes only this preview ID for 'Gemini 3 Flash'."},
+        "gemma-4-26b-a4b-it": {"display": "Gemma 4 26B (Gemini API)", "stages": [], "modalities": ["text"],
+          "adapter": "gemini_chat", "free_tier": "yes", "tests": {"notes": "untested", "quality": "untested"},
+          "limits": {"rpm": 30, "tpm": 16000, "rpd": 14400}, "context": 256000,
+          "scores": {"availability": "1/10 (503 high demand)"},
+          "notes": "Only 16K tokens per minute: short requests only. Not evaluated (503). Image input on the Gemini API was not verified."},
+        "gemma-4-31b-it": {"display": "Gemma 4 31B IT (Google AI Studio)", "stages": ["notes", "quality"], "modalities": ["text"],
+          "adapter": "gemini_chat", "free_tier": "yes", "tests": {"notes": "untested", "quality": "untested"}, "json_mode": false,
+          "limits": {"rpm": 30, "tpm": 16000, "rpd": 14400}, "context": 262144, "max_output": 32768,
+          "id_verified": "2026-12-04, Google ListModels on the Gemini API: supports generateContent, input limit 262144, output limit 32768 tokens. Called directly on generativelanguage.googleapis.com (no intermediary).",
+          "scores": {"availability": "1/10 in the benchmark of 2026-12-02; 0/1 on 2026-12-04 (503 high demand)"},
+          "notes": "Default for Writing, Quality, Correction and Chat IN EVALUATION: it has not been benchmarked in University Agent yet, so it is never marked 'passed'. 16K tokens per minute (use at 80%): requests stay small. JSON mode is not requested (the prompt asks for JSON only); text input only until image input is verified on this endpoint. Often answers 503 'high demand': the app pauses it and moves to the configured backup."},
+        "gemini-2.5-flash": {"display": "Gemini 2.5 Flash", "stages": ["notes", "vision", "quality"], "modalities": ["text", "image"], "vision": true,
+          "adapter": "gemini_chat", "free_tier": "yes", "status": "deprecated", "tests": {},
+          "notes": "Deprecated (redirected to gemini-3.5-flash-lite): never routed."}
+      }
+    },
+    "router9": {
+      "enabled": true, "kind": "real", "credential": "router9", "real_data_allowed": false,
+      "base_url": "https://api.router9.com/v1", "unit": "credits", "quota": {},
+      "status": "INTEGRATED, BLOCKED BY THE PROVIDER (real test with your key, 2026-12-05): the key is accepted and GET /v1/models lists deepseek/deepseek-v4-pro, but GET /v1/billing/credits answers HTTP 403 'only accessible from the web application' to an API key (the docs say otherwise), so the plan and the prepaid balance cannot be read and the guard stays closed. No generation request was sent. FAIL-CLOSED guard (universityagent/router9.py): nothing is sent unless the account is on the Free plan, the prepaid balance is zero, the free credits are above the safety margin, the 4-hour window has room and the model was confirmed by an access test you run.",
+      "terms": "Free plan (Router9 docs, read 2026-12-04): 10,000 credits per billing period (about 1 USD, 1 credit = 0.0001 USD), 5 requests per 4 hours, free-tier models only (403 model_requires_upgrade otherwise). The allowance is shared with Studio and all API keys of the account, renews on the account's signup anniversary and does not roll over. When it is used up Router9 spends the PREPAID balance if there is one; with zero balance it answers 429. Terms of service and data handling were not read: synthetic data only in V1.",
+      "models": {
+        "deepseek/deepseek-v4-pro": {"display": "DeepSeek V4 Pro (Router9)", "stages": ["notes", "quality"], "modalities": ["text"], "adapter": "openai_chat",
+          "free_tier": "account", "tests": {"notes": "untested", "quality": "untested"}, "json_mode": false, "limits": {}, "context": 1048576,
+          "id_verified": "2026-12-04, public GET https://api.router9.com/v1/models (no key): id deepseek/deepseek-v4-pro, input_modalities [text], output_modalities [text], context_length 1048576 (the 1,000,000 shown in the Router9 console is a rounded figure).",
+          "notes": "Free-plan access is NOT confirmed: the public list has no free-tier flag, and Router9 may answer 403 model_requires_upgrade. It is usable only after you store the key, run the account check and the access test (1 of your 5 free requests). response_format is not documented by Router9, so JSON mode is not requested (the prompt asks for JSON only); no image input; streaming and tool calling exist in the API but the app uses neither. Never a default: in evaluation."}
+      }
+    },
+    "blazeapi": {
+      "enabled": true, "kind": "real", "credential": "blazeapi", "real_data_allowed": false,
+      "base_url": "https://api.blazeapi.org/paid/v1", "unit": "tokens", "quota": {},
+      "status": "INTEGRATED, ROUTE GONE (real test with your key, 2026-12-05): the key works and /paid/v1/usage reports plan free, 550,000 tokens a day and 10 requests a minute, but free/qwen3.8-27b is no longer in BlazeAPI's model list (only the paid payg/qwen3.8-27b exists, which needs a balance and is never used), so the guard blocks it and nothing was sent. On 2026-12-04 it was listed at a price of 0 (context 128,000, max output 16,000, no vision) but down. FAIL-CLOSED guard (universityagent/blazeapi.py): nothing is sent unless the model is listed as free at a price of zero, available for your account and not down, the free tokens of the day are below 90% and the request rate is below 8 a minute. BlazeAPI is a paid service: never top up a balance or buy a plan for this key.",
+      "terms": "Free plan (FreeLLMAPI audit of 2026-10-05; BlazeAPI FAQ read 2026-12-04): free models only, 10 requests a minute, email verification needed, no card. The daily free allowance is shared by every free route and every key of the account: the audit says 200,000 tokens a day, the FAQ says 550,000, so the app assumes the lower figure until the usage endpoint reports the real limit. Plans spend first and then the balance; the app only calls free/ routes priced at zero. Data: the default routing may use third-party suppliers and this model is not marked zero-data-retention, so synthetic data only in V1 (real_data_allowed stays false). Terms of service and data processing were not read.",
+      "models": {
+        "free/minimax-m2.7": {"display": "MiniMax M2.7 (BlazeAPI)", "stages": ["notes", "quality"], "modalities": ["text"], "vision": false, "adapter": "openai_chat",
+          "free_tier": "account", "tests": {"notes": "untested", "quality": "untested"}, "json_mode": false, "limits": {"rpm": 10}, "context": 1000000, "max_output": 16000,
+          "id_verified": "2026-12-05, GET https://api.blazeapi.org/paid/v1/models with the user's key: id and model_id free/minimax-m2.7, type chat, is_free true, price 0, min_plan free, status healthy, context_window 1,000,000, max_output 16,000, quantization FP16, vision false, data_stored false, zdr false.",
+          "notes": "Chosen by the user on 2026-12-05 as the BlazeAPI replacement for the removed Qwen 3.8 27B route: the free chat model with the largest context among the healthy ones (1,000,000 tokens) and a large reasoning model like GPT-OSS 120B. Served by third-party suppliers with no zero-data-retention promise: synthetic data only. Unbenchmarked: never marked 'passed', never in a default chain. Reasoning tokens are counted by BlazeAPI inside the 16,000 output tokens. The app uses no tools, vision or streaming."},
+        "free/minimax-m3": {"display": "MiniMax M3 (BlazeAPI)", "stages": ["notes", "quality"], "modalities": ["text"], "vision": false, "adapter": "openai_chat",
+          "free_tier": "account", "tests": {"notes": "untested", "quality": "untested"}, "json_mode": false, "limits": {"rpm": 10}, "context": 128000, "max_output": 16000,
+          "id_verified": "2026-12-05, BlazeAPI public model list: free/minimax-m3, type chat, price 0, status healthy, context 128,000, max output 16,000. Confirmed with the user's key the same day (listed, is_free true, price 0, available for the account, healthy) and one real test request answered HTTP 200 in 2.8 s (200 tokens in, 3 out, billing plan/free).",
+          "notes": "Added on 2026-12-05 at the user's request, second in the BlazeAPI catalog (free/minimax-m2.7 stays the default for the account test). Served by third-party suppliers with no zero-data-retention promise: synthetic data only. Unbenchmarked: never marked 'passed', never in a default chain. The BlazeAPI guard still blocks it unless the live model list shows it free, at price 0, available and not down. The app uses no tools, vision or streaming."},
+        "free/qwen3.8-27b": {"display": "Qwen 3.8 27B (BlazeAPI)", "stages": ["notes", "quality"], "modalities": ["text"], "vision": false, "adapter": "openai_chat",
+          "free_tier": "account", "tests": {"notes": "untested", "quality": "untested"}, "json_mode": false, "limits": {"rpm": 10}, "context": 128000, "max_output": 16000,
+          "id_verified": "2026-12-04, public GET https://api.blazeapi.org/paid/v1/models (no key): id and model_id free/qwen3.8-27b, type chat, is_free true, billing_type token, price_in_per_m 0, price_out_per_m 0, min_charge_usd 0, request_cost 0, min_plan free, context_window 128000, max_output 16000, quantization FP16, vision false, data_stored false, zdr false; status degraded, unavailable_reason provider_currently_down, routes 0 at that moment.",
+          "notes": "ROUTE REMOVED BY BLAZEAPI (checked 2026-12-05): free/qwen3.8-27b is no longer in its model list, only the paid payg/qwen3.8-27b exists, so the guard blocks it. Kept only so existing profiles still load; replaced by free/minimax-m2.7. Qwen 3.8 27B through BlazeAPI, free route (the audit of 2026-10-05 returned valid completions; tools, vision and streaming were not verified there, so the app uses none of them). Which supplier serves the request, the exact weights and whether reasoning is on are not stated by BlazeAPI: treat it as an unbenchmarked route. Reasoning-token usage is unknown, so tokens of a request are only what BlazeAPI reports. In EVALUATION: never marked 'passed' and never a default. Usable only with your key, after the account check; it waits while BlazeAPI reports the model as down."}
+      }
+    },
+    "bazaarlink": {
+      "enabled": false, "kind": "real", "credential": "bazaarlink", "real_data_allowed": false,
+      "base_url": "https://api.bazaarlink.ai/v1",
+      "status": "INTEGRATED with a FAIL-CLOSED guard (universityagent/bazaarlink.py): only models listed at price zero with an id ending in :free are ever sent. Two are in the catalog (DeepSeek Flash Free, Qwen 3.7 Flash Free). Request limits are a cautious local count (BazaarLink has no usage endpoint). Never add credit to this account for the app.",
+      "terms": "Not read. Free routes are served by third parties: synthetic or non-private text only.",
+      "quota": {},
+      "unit": "requests",
+      "models": {
+        "deepseek/deepseek-flash-free:free": {"display": "DeepSeek Flash Free (BazaarLink)", "stages": ["notes", "quality"], "modalities": ["text"], "vision": false, "adapter": "openai_chat",
+          "free_tier": "account", "tests": {"notes": "untested", "quality": "untested"}, "json_mode": false, "limits": {"rpm": 5}, "context": 1048576, "max_output": 8000,
+          "id_verified": "2026-12-05, GET https://api.bazaarlink.ai/v1/models with the user's key: id deepseek/deepseek-flash-free:free, pricing prompt 0 and completion 0, context_length 1048576.",
+          "notes": "Chosen by the user on 2026-12-05. Free route (id ending in :free, price zero) served by third parties: synthetic or non-private text only. Unbenchmarked: never 'passed', never in a default chain. Usable only after the account check and the access test; the guard re-reads the price list and blocks it if it stops being free."},
+        "qwen/qwen3.7-flash:free": {"display": "Qwen 3.7 Flash Free (BazaarLink)", "stages": ["notes", "quality"], "modalities": ["text"], "vision": false, "adapter": "openai_chat",
+          "free_tier": "account", "tests": {"notes": "untested", "quality": "untested"}, "json_mode": false, "limits": {"rpm": 5}, "context": 1000000, "max_output": 8000,
+          "id_verified": "2026-12-05, GET https://api.bazaarlink.ai/v1/models with the user's key: id qwen/qwen3.7-flash:free, pricing prompt 0 and completion 0, context_length 1000000.",
+          "notes": "Chosen by the user on 2026-12-05. Free route (id ending in :free, price zero) served by third parties: synthetic or non-private text only. Unbenchmarked: never 'passed', never in a default chain. Usable only after the account check and the access test; the guard re-reads the price list and blocks it if it stops being free."},
+        "deepseek/deepseek-v4-flash": {"display": "DeepSeek V4 Flash (BazaarLink)", "stages": [], "modalities": ["text"], "adapter": "openai_chat",
+          "free_tier": "no", "tests": {}, "json_mode": false, "limits": {},
+          "notes": "Listed as paid on BazaarLink: locked, never used."}
+      }
+    },
+    "mock": {
+      "enabled": true, "kind": "mock", "credential": null, "real_data_allowed": false,
+      "status": "FINTO: solo sviluppo e test, attivo soltanto con UA_ALLOW_MOCK=1",
+      "quota": {},
+      "models": {
+        "mock-stt": {"display": "Mock STT", "stages": ["stt"], "modalities": ["audio"], "adapter": "mock_stt"},
+        "mock-chat": {"display": "Mock chat", "stages": ["notes", "vision", "quality"], "modalities": ["text", "image"], "adapter": "mock_chat", "vision": true}
+      }
+    }
+  },
+  "default_profile": "best",
+  "_profiles_note": "'best' = BEST SETTINGS (benchmark 2026-12-02): catene PER AGENTE (agent_chains, prima voce = principale, le altre = riserve in ordine). 'custom' non è qui: sta nelle preferenze locali (custom_routing). Precedenza: custom > agent_chains > chains (per stadio) > stage_chains.",
+  "profiles": {
+    "best": {"label": "Best Settings",
+             "description": "Recommended start. Audio on Cloudflare Whisper (tested). Writing, Quality, Correction and Chat on GPT-OSS 120B (Cloudflare, tested), with Gemma 4 31B IT through Google AI Studio as the first backup (in evaluation: not benchmarked yet) and another free model after it. Vision keeps its tested models. MiniMax M2.7 (BlazeAPI) and DeepSeek V4 Pro (Router9) are in the catalog: choose them yourself in your own profile. They are never used by this profile.",
+             "trial_models": ["gemini:gemma-4-31b-it"],
+             "agent_chains": {
+               "audio": ["cloudflare:@cf/openai/whisper-large-v3-turbo"],
+               "writing": ["cloudflare:@cf/openai/gpt-oss-120b", "gemini:gemma-4-31b-it", "cloudflare:@cf/google/gemma-4-26b-a4b-it"],
+               "vision": ["gemini:gemini-3.5-flash-lite", "cloudflare:@cf/google/gemma-4-26b-a4b-it"],
+               "quality": ["cloudflare:@cf/openai/gpt-oss-120b", "gemini:gemma-4-31b-it", "cloudflare:@cf/mistralai/mistral-small-3.1-24b-instruct", "gemini:gemini-3.5-flash-lite"],
+               "correction": ["cloudflare:@cf/openai/gpt-oss-120b", "gemini:gemma-4-31b-it", "cloudflare:@cf/google/gemma-4-26b-a4b-it"],
+               "assistant": ["cloudflare:@cf/openai/gpt-oss-120b", "gemini:gemma-4-31b-it", "cloudflare:@cf/google/gemma-4-26b-a4b-it"]},
+             "chains": {
+               "stt": ["cloudflare:@cf/openai/whisper-large-v3-turbo"],
+               "notes": ["cloudflare:@cf/openai/gpt-oss-120b", "gemini:gemma-4-31b-it", "cloudflare:@cf/google/gemma-4-26b-a4b-it"],
+               "vision": ["gemini:gemini-3.5-flash-lite", "cloudflare:@cf/google/gemma-4-26b-a4b-it"],
+               "quality": ["cloudflare:@cf/openai/gpt-oss-120b", "gemini:gemma-4-31b-it", "cloudflare:@cf/mistralai/mistral-small-3.1-24b-instruct", "gemini:gemini-3.5-flash-lite"]}},
+    "recommended": {"label": "Previous setup (GPT-OSS first)",
+                    "description": "The setup used before Gemma 4 31B IT: GPT-OSS 120B first, longer fallback chains per task. Kept for compatibility; choose it yourself if you want it."},
+    "cloudflare_only": {"label": "Cloudflare only",
+                        "description": "No content is sent to Google. Fewer Neurons left for long days.",
+                        "chains": {
+                          "stt": ["cloudflare:@cf/openai/whisper-large-v3-turbo", "mock:mock-stt"],
+                          "notes": ["cloudflare:@cf/openai/gpt-oss-120b", "cloudflare:@cf/google/gemma-4-26b-a4b-it", "mock:mock-chat"],
+                          "vision": ["cloudflare:@cf/google/gemma-4-26b-a4b-it", "cloudflare:@cf/mistralai/mistral-small-3.1-24b-instruct", "cloudflare:@cf/meta/llama-4-scout-17b-16e-instruct", "mock:mock-chat"],
+                          "quality": ["cloudflare:@cf/openai/gpt-oss-120b", "cloudflare:@cf/mistralai/mistral-small-3.1-24b-instruct", "mock:mock-chat"]}}
+  },
+  "stage_chains": {
+    "stt": ["cloudflare:@cf/openai/whisper-large-v3-turbo", "gemini:gemini-3.5-transcribe", "ovh:whisper-large-v3", "mock:mock-stt"],
+    "notes": ["cloudflare:@cf/openai/gpt-oss-120b", "gemini:gemini-4-hydrogen", "gemini:gemini-3.6-flash", "cloudflare:@cf/google/gemma-4-26b-a4b-it", "mock:mock-chat"],
+    "vision": ["gemini:gemini-3.5-flash-lite", "cloudflare:@cf/google/gemma-4-26b-a4b-it", "cloudflare:@cf/mistralai/mistral-small-3.1-24b-instruct", "gemini:gemini-3.1-flash-lite", "cloudflare:@cf/meta/llama-4-scout-17b-16e-instruct", "mock:mock-chat"],
+    "quality": ["gemini:gemini-3.5-flash-lite", "gemini:gemini-3.8-flash", "gemini:gemini-3.6-flash", "cloudflare:@cf/openai/gpt-oss-120b", "cloudflare:@cf/mistralai/mistral-small-3.1-24b-instruct", "mock:mock-chat"]
+  },
+  "_stage_quota_ceiling": "Frazione massima della quota giornaliera di un provider che uno stadio può usare: la revisione non deve togliere quota a trascrizione e appunti.",
+  "stage_quota_ceiling": {"quality": 0.6, "vision": 0.8}
+}

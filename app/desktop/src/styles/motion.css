@@ -1,0 +1,18 @@
+/* layer 10: motion language. Transitions and transforms only (GPU friendly); nothing animates while idle; reduced motion respected. */
+@keyframes fade { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(8px) scale(.985); } }
+@keyframes page-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes slide-in { from { opacity: 0; transform: translateY(10px); } }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes shimmer { to { transform: translateX(100%); } }
+@keyframes ring { 0% { transform: scale(.9); opacity: .55; } 100% { transform: scale(2.2); opacity: 0; } }
+@keyframes flash { 0% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes bar { 0%,100% { transform: scaleY(.25); } 50% { transform: scaleY(1); } }
+/* `backwards`, not `both`: after the entry the page must keep NO transform, otherwise it becomes the containing block of every position:fixed dialog inside it and they open at the top of the scrolled page instead of in the window. */
+.route > .page, .route > .ws { animation: page-in var(--t-slow) var(--ease) backwards; }
+.stagger > * { animation: slide-in var(--t-slow) var(--ease) both; animation-delay: calc(var(--i, 0) * 45ms); }
+.enter { animation: slide-in var(--t-slow) var(--ease) both; }
+/* user preference: reduce motion (Settings ? Appearance) and the OS setting */
+html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-motion="reduced"] *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+@media (prefers-reduced-motion: reduce) { html[data-motion="system"] *, html[data-motion="system"] *::before, html[data-motion="system"] *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
